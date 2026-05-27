@@ -1,0 +1,688 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Music Directory</title> 
+    <style>
+        /* --- CSS VARIABLES FOR LIGHT/DARK MODE --- */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            --header-bg: rgba(255, 255, 255, 0.7);
+            --header-border: rgba(255, 255, 255, 0.8);
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --card-hover: rgba(255, 255, 255, 0.9);
+            --text-color: #2d3436;
+            --btn-bg: #ffffff;
+            --btn-text: #2d3436;
+            --search-bg: #ffffff;
+        }
+
+        body.dark-mode {
+            --bg-gradient: linear-gradient(135deg, #1e272e 0%, #2f3640 100%);
+            --header-bg: rgba(30, 39, 46, 0.8);
+            --header-border: rgba(47, 54, 64, 0.8);
+            --card-bg: rgba(47, 54, 64, 0.6);
+            --card-hover: rgba(53, 59, 72, 0.9);
+            --text-color: #f5f6fa;
+            --btn-bg: #353b48;
+            --btn-text: #f5f6fa;
+            --search-bg: #2f3640;
+        }
+
+        /* Colorful & Modern Base Styling */
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            transition: background 0.5s ease;
+        }
+
+        /* --- STICKY HEADER --- */
+        header {
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            padding: 20px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-bottom: 2px solid var(--header-border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: background 0.5s ease;
+        }
+
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto 15px auto;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2em;
+            background: linear-gradient(45deg, #ff6b6b, #48dbfb, #1dd1a1);
+            -webkit-background-clip: text;
+            background-clip: text; 
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        #theme-toggle {
+            background: var(--btn-bg);
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            border-radius: 50%;
+            padding: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        #theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        #search-bar {
+            width: 100%;
+            max-width: 600px;
+            padding: 15px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 30px;
+            background: var(--search-bg);
+            color: var(--text-color);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            outline: none;
+            transition: box-shadow 0.3s, background 0.5s, color 0.5s;
+        }
+
+        #search-bar:focus {
+            box-shadow: 0 4px 20px rgba(108, 92, 231, 0.4);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Colorful Region Buttons */
+        .region-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .region-btn {
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .region-btn:nth-child(1):hover, .region-btn:nth-child(1).active { background: linear-gradient(45deg, #ff9a9e, #fecfef); color: #333; }
+        .region-btn:nth-child(2):hover, .region-btn:nth-child(2).active { background: linear-gradient(45deg, #f6d365, #fda085); color: white; }
+        .region-btn:nth-child(3):hover, .region-btn:nth-child(3).active { background: linear-gradient(45deg, #84fab0, #8fd3f4); color: #333; }
+        .region-btn:nth-child(4):hover, .region-btn:nth-child(4).active { background: linear-gradient(45deg, #a1c4fd, #c2e9fb); color: #333; }
+        .region-btn:nth-child(5):hover, .region-btn:nth-child(5).active { background: linear-gradient(45deg, #cfd9df, #e2ebf0); color: #333; }
+        .region-btn:nth-child(6):hover, .region-btn:nth-child(6).active { background: linear-gradient(45deg, #ff7675, #d63031); color: white; } /* Favorites Button */
+
+        #section-title {
+            text-align: center;
+            color: var(--text-color);
+            margin-bottom: 30px;
+            font-size: 2em;
+            transition: color 0.5s;
+        }
+
+        /* Singer Grid */
+        #singer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 25px;
+            text-align: center;
+        }
+
+        .singer-card {
+            position: relative; /* Needed for heart icon */
+            background: var(--card-bg);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--header-border);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s, background 0.5s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            /* --- FADE IN ANIMATION --- */
+            animation: fadeIn 0.6s ease-out backwards;
+        }
+
+        /* Stagger animation for children */
+        .singer-card:nth-child(even) { animation-delay: 0.1s; }
+        .singer-card:nth-child(3n) { animation-delay: 0.2s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .singer-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            background: var(--card-hover);
+        }
+
+        /* --- FAVORITE HEART ICON --- */
+        .fav-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            color: #ccc;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.3s, transform 0.3s;
+            z-index: 10;
+        }
+        .fav-btn:hover { transform: scale(1.2); }
+        .fav-btn.active { color: #ff4757; }
+
+        .singer-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            border: 3px solid #fff;
+            background: #e1e1e1; /* acts as a mini skeleton load */
+        }
+
+        .singer-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        /* Playlist Section */
+        #playlist-section {
+            display: none;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-top: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .song-item {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            background: var(--search-bg);
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            border-left: 5px solid transparent;
+        }
+
+        .song-item:hover {
+            transform: translateX(5px);
+            border-left: 5px solid #ff6b6b;
+        }
+
+        .song-title {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        /* Style the HTML5 Audio Player slightly */
+        audio {
+            width: 100%;
+            height: 40px;
+            outline: none;
+            border-radius: 20px;
+        }
+
+        .back-btn {
+            background: #2d3436;
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 20px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover { background: #ff6b6b; }
+        .dark-mode .back-btn { background: #576574; }
+        .dark-mode .back-btn:hover { background: #ff6b6b; }
+
+        /* --- SCROLL TO TOP BUTTON --- */
+        #scroll-top-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(45deg, #ff6b6b, #ff4757);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
+            z-index: 1000;
+        }
+        #scroll-top-btn.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        #scroll-top-btn:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-controls">
+            <h1>Global Music Directory</h1>
+            <button id="theme-toggle" onclick="toggleTheme()">🌙</button>
+        </div>
+        <input type="text" id="search-bar" placeholder="🔍 Search for any singer...">
+    </header>
+
+    <div class="container">
+        <div class="region-tabs" id="region-tabs">
+            <button class="region-btn" onclick="showRegion('North Region')">North</button>
+            <button class="region-btn" onclick="showRegion('West Region')">West</button>
+            <button class="region-btn" onclick="showRegion('East Region')">East</button>
+            <button class="region-btn" onclick="showRegion('South Region')">South</button>
+            <button class="region-btn" onclick="showRegion('International Artists')">International</button>
+            <button class="region-btn" onclick="showFavorites()">❤️ Favorites</button>
+        </div>
+
+        <h2 id="section-title">Select a Region</h2>
+        <div id="singer-container"></div>
+
+        <div id="playlist-section">
+            <button class="back-btn" onclick="closePlaylist()">&larr; Back to Singers</button>
+            <h2 id="playlist-title"></h2>
+            <div id="songs-container"></div>
+        </div>
+    </div>
+
+    <button id="scroll-top-btn" onclick="scrollToTop()">↑</button>
+
+    <script>
+        // --- 1. DARK MODE LOGIC ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        
+        // Check local storage for saved theme
+        if(localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+
+        function toggleTheme() {
+            body.classList.toggle('dark-mode');
+            if(body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                themeToggle.textContent = '☀️';
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeToggle.textContent = '🌙';
+            }
+        }
+
+        // --- 2. FAVORITES LOGIC ---
+        let favoriteArtists = JSON.parse(localStorage.getItem('favoriteArtists')) || [];
+
+        function toggleFav(artistName, event) {
+            event.stopPropagation(); // Prevents opening the playlist when clicking the heart
+            
+            const index = favoriteArtists.indexOf(artistName);
+            if (index > -1) {
+                favoriteArtists.splice(index, 1); // Remove
+            } else {
+                favoriteArtists.push(artistName); // Add
+            }
+            
+            localStorage.setItem('favoriteArtists', JSON.stringify(favoriteArtists));
+            
+            // visually update the heart instantly
+            const btn = event.target;
+            btn.classList.toggle('active');
+            btn.innerHTML = btn.classList.contains('active') ? '♥' : '♡';
+
+            // If we are currently ON the favorites tab, re-render to remove the card live
+            if(document.getElementById('section-title').textContent === 'Your Favorite Artists') {
+                showFavorites();
+            }
+        }
+
+        function showFavorites() {
+            playlistSection.style.display = 'none';
+            singerContainer.style.display = 'grid';
+            regionTabs.style.display = 'flex';
+            sectionTitle.textContent = "Your Favorite Artists";
+            
+            const favList = allArtists.filter(artist => favoriteArtists.includes(artist.name));
+            
+            if(favList.length === 0) {
+                singerContainer.innerHTML = '<p style="grid-column: 1/-1; color: var(--text-color);">You haven\'t added any favorites yet! Click the heart icons to save artists.</p>';
+            } else {
+                renderSingers(favList);
+            }
+
+            document.querySelectorAll('.region-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.region-btn')[5].classList.add('active'); // Highlight favorites button
+        }
+
+        // --- 3. SCROLL TO TOP LOGIC ---
+        const scrollTopBtn = document.getElementById("scroll-top-btn");
+        window.onscroll = function() {
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                scrollTopBtn.classList.add("show");
+            } else {
+                scrollTopBtn.classList.remove("show");
+            }
+        };
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        // Master list of artists
+        const masterList = {
+            "North Region": [
+                "Aditya Rikhari", "Afsana Khan", "Alka Yagnik", "Altamash Faridi", "Amit Mishra", "Amrinder Gill", 
+                "Anuradha Paudwal", "Anurag Kulkarni", "Anuv Jain", "Arijit Singh", "Arko", "Ash King", "Atif Aslam", 
+                "Chorus", "Dhanda Nyoliwala", "Diljit Dosanjh", "Dilpreet Dhillon", "Dr Zeus", "Gajendra Verma", 
+                "Geeta Zaildar", "Gippy Grewal", "Gulzar", "Guru Randhawa", "Harrdy Sandhu", "Jass Manak", "Jassie Gill", 
+                "Javed Akhtar", "Javed Ali", "Jordan Sandhu", "Kailash Kher", "Karan Aujla", "Kausar Munir", "Kishore Kumar", 
+                "Kumaar", "Kushagra", "Masoom Sharma", "Mickey Singh", "Mika Singh", "Miss Pooja", "Mithoon", "Mohit Chauhan", 
+                "Nawab", "Nimrat Khaira", "Nusrat Fateh Ali Khan", "Parmish Verma", "Pav Dharia", "Pritam", 
+                "Rahat Fateh Ali Khan", "Raj Shekhar", "Ranjit Bawa", "Rekha Bhardwaj", "Sabri Brothers", "Sachin Gupta", 
+                "Seedhe Maut", "Shaan", "Shabab Sabri", "Shabbir Ahmed", "Shahid Mallya", "Shankar-Ehsaan-Loy", "Sharry Mann", 
+                "Shashwat Sachdev", "Sidhu Moose Wala", "Sonu Nigam", "Sukh-E Muzical Doctorz", "Sunanda Sharma", 
+                "Tanishk Bagchi", "Tanveer Evan", "Yo Yo Honey Singh"
+            ],
+            "West Region": [
+                "Adarsh Shinde", "Abhita Patel", "Aditi Paul", "Aditya Gadhvi", "Aishwarya Majmudar", "Ajay Gogavale", 
+                "Ajay-Atul", "Amit Trivedi", "Arth Kumaar", "Asha Bhosle", "Ashish Kulkarni", "Ashit Desai", "Avadhoot Gupte", 
+                "Bandish Projekt", "Bela Shende", "Bhoomi Trivedi", "Darshan Raval", "Devdutta Manisha Baji", "Falguni Pathak", 
+                "Gaman Santhal", "Geeta Rabari", "Hemant Chauhan", "Jahnvi Shrimankar", "Jigardan Gadhavi", "Jignesh Barot", 
+                "Kairavi Buch", "Ketan Patwardhan", "Kinjal Dave", "Kirtidan Gadhvi", "Kishore Manraja", "Kunal Ganjawala", 
+                "Kushal Chokshi", "Lata Mangeshkar", "Manhar Udhas", "Nandlal Chhanga", "Osman Mir", "Pamela Jain", 
+                "Parth Bharat Thakkar", "Pramod Medhi", "Priya Saraiya", "Rahul Vaidya", "Ravindra Sathe", "Sachin", 
+                "Sachin-Jigar", "Saloni Thakkar", "Sanjeevani Bhelande", "Sanju Rathod", "Shubhangi Joshi", 
+                "Siddharth Amit Bhavsar", "Suman Kalyanpur", "Suresh Wadkar", "Swapnil Bandodkar", "Tanmay Chaudhari", 
+                "Umesh Barot", "Vaishali Samant", "Vickey Prasad", "Yashika Sikka"
+            ],
+            "East Region": [
+                "Abhijeet", "Abhijeet Sawant", "Anupam Roy", "Anweshaa", "Arindom", "Bappi Lahiri", "Krishna Beuraa", 
+                "Manna Dey", "Monali Thakur", "R. D. Burman", "Richa Sharma", "Rupam Islam", "Zubeen Garg"
+            ],
+            "South Region": [
+                "A.R. Rahman", "Abhay Jodhpurkar", "Anirudh Ravichander", "Anitha", "Anup Rubens", "B. Ajaneesh Loknath", 
+                "BABY JEAN", "Benny Dayal", "Bhadra Rajin", "Bombay Jayashri", "Caralisa Monteiro", "Chandra Bose", "Chinmayi", 
+                "D. Imman", "Damini Bhatla", "Deepak Dev", "Devan Ekambaram", "Devi Sri Prasad", "Dhananjay Ranjan", "Dhee", 
+                "Dhibu Ninan Thomas", "Dinesh", "G. V. Prakash", "Geetha Madhuri", "Gopi Sundar", "Govind Vasantha", "Haricharan", 
+                "Hariharan", "Harris Jayaraj", "Hemachandra Vedala", "Hesham Abdul Wahab", "Ilaiyaraaja", "Jakes Bejoy", 
+                "Jithin Raj", "Jonita Gandhi", "Justin Prabhakaran", "K. J. Yesudas", "K. S. Chithra", "Kala Bhairava", "Karthik", 
+                "Kavita Krishnamurthy", "L. V. Revanth", "Leslee Lewis", "M. M. Keeravaani", "Madhushree", "Mahalakshmi Iyer", 
+                "Mangli", "Mani Sharma", "Mickey J. Meyer", "Midhun Mukundan", "Nakash Aziz", "Nakul Abhyankar", "Naresh Iyer", 
+                "Naveen", "Niranjana Ramanan", "Nivas", "P S Jayahari", "P. Susheela", "Prashanthini", "Priya Hemesh", "Radhan", 
+                "Raghu Dixit", "Rahul Dit-O", "Rahul Nambiar", "Ramya Behara", "Ranjith Govind", "Raqueeb Alam", "Ravi Basrur", 
+                "S. Janaki", "S. P. Balasubrahmanyam", "S.P. Charan", "Sachin Warrier", "Sadhana Sargam", "Sagar", "Sam C.S.", 
+                "Sameera Bharadwaj", "Santhosh Narayanan", "Shaan Rahman", "Shalmali Kholgade", "Shankar Mahadevan", "Sharath", 
+                "Shashaa Tirupati", "Shefali Alvares", "Shreya Ghoshal", "Shweta Mohan", "Sid Sriram", "Sinduri Vishal", 
+                "Sithara Krishnakumar", "Sooraj Santhosh", "Srinivas", "Suchith Suresan", "Sushin Shyam", "Thaman S", 
+                "V2 Vijay Vicky", "Vaish", "Vasuki Vaibhav", "Vidyasagar", "Vijay Prakash", "Vijay Yesudas", 
+                "Vishal Chandrashekhar", "Vishal-Shekhar", "Vishnu Vijay", "Yazin Nizar", "Yuvan Shankar Raja"
+            ],
+            "International Artists": [
+                "Adele", "Alan Walker", "Arctic Monkeys", "Ariana Grande", "benny blanco", "Billie Eilish", "BLACKPINK", 
+                "BTS", "Camila Cabello", "Charlie Puth", "Clean Bandit", "Coldplay", "DJ Snake", "Doja Cat", "Drake", 
+                "Dua Lipa", "Ed Sheeran", "Eminem", "G-Eazy", "Halsey", "Imagine Dragons", "Justin Bieber", "Kanye West", 
+                "Katy Perry", "Kendrick Lamar", "Kimbra", "Lady Gaga", "Maroon 5", "Miley Cyrus", "Sean Paul", "Selena Gomez", 
+                "Shawn Mendes", "Tame Impala", "Taylor Swift", "The Weeknd"
+            ]
+        };
+
+        const artistImages = {
+            "A.R. Rahman": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/A._R._Rahman_in_2020.jpg/220px-A._R._Rahman_in_2020.jpg",
+            "Arijit Singh": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Arijit_Singh_in_2023.jpg/220px-Arijit_Singh_in_2023.jpg",
+            "Shreya Ghoshal": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Shreya_Ghoshal_at_the_5th_Royal_Stag_Mirchi_Music_Awards.jpg/220px-Shreya_Ghoshal_at_the_5th_Royal_Stag_Mirchi_Music_Awards.jpg",
+            "Diljit Dosanjh": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Diljit_Dosanjh_-_2022.jpg/220px-Diljit_Dosanjh_-_2022.jpg",
+            "Taylor Swift": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Taylor_Swift_at_the_2023_MTV_Video_Music_Awards_%283%29.png/220px-Taylor_Swift_at_the_2023_MTV_Video_Music_Awards_%283%29.png",
+            "Ed Sheeran": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Ed_Sheeran_2013.jpg/220px-Ed_Sheeran_2013.jpg",
+            "Adele": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Adele_for_Vogue_in_2021.png/220px-Adele_for_Vogue_in_2021.png",
+            "Billie Eilish": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Billie_Eilish_at_the_2024_Golden_Globes_%282%29.jpg/220px-Billie_Eilish_at_the_2024_Golden_Globes_%282%29.jpg",
+            "Atif Aslam": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Atif_Aslam_at_the_Lux_Style_Awards.jpg/220px-Atif_Aslam_at_the_Lux_Style_Awards.jpg",
+            "Lata Mangeshkar": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Lata_Mangeshkar_in_2014.jpg/220px-Lata_Mangeshkar_in_2014.jpg",
+            "Kishore Kumar": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Kishore_kumar.jpg/220px-Kishore_kumar.jpg"
+        };
+
+        // Flatten all artists for search functionality
+        let allArtists = [];
+        for (const region in masterList) {
+            masterList[region].forEach(artist => {
+                allArtists.push({ name: artist, region: region });
+            });
+        }
+
+        const singerContainer = document.getElementById('singer-container');
+        const sectionTitle = document.getElementById('section-title');
+        const playlistSection = document.getElementById('playlist-section');
+        const regionTabs = document.getElementById('region-tabs');
+        const searchBar = document.getElementById('search-bar');
+
+        // Function to render singers
+        function renderSingers(singersList) {
+            singerContainer.innerHTML = '';
+            singersList.forEach(singer => {
+                const name = typeof singer === 'string' ? singer : singer.name;
+                
+                const fallbackImg = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff&size=150&font-size=0.4`;
+                const manualImg = artistImages[name];
+                const imgId = `img-${name.replace(/[^a-zA-Z0-9]/g, '-')}-${Math.random().toString(36).substr(2, 9)}`;
+                
+                // Check if artist is favorited
+                const isFav = favoriteArtists.includes(name);
+                const heartClass = isFav ? 'fav-btn active' : 'fav-btn';
+                const heartSymbol = isFav ? '♥' : '♡';
+
+                const card = document.createElement('div');
+                card.className = 'singer-card';
+                card.onclick = () => loadPlaylist(name);
+                
+                card.innerHTML = `
+                    <button class="${heartClass}" onclick="toggleFav('${name.replace(/'/g, "\\'")}', event)" title="Save to Favorites">${heartSymbol}</button>
+                    <img id="${imgId}" src="${manualImg || fallbackImg}" alt="${name}" class="singer-img" loading="lazy">
+                    <div class="singer-name">${name}</div>
+                `;
+                singerContainer.appendChild(card);
+
+                if (!manualImg) {
+                    fetchArtistImageFromAPI(name, imgId);
+                }
+            });
+        }
+
+        async function fetchArtistImageFromAPI(artistName, imgElementId) {
+            try {
+                const response = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artistName)}&entity=musicTrack&limit=1`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    const highResImgUrl = data.results[0].artworkUrl100.replace('100x100bb', '300x300bb');
+                    const imgElement = document.getElementById(imgElementId);
+                    if (imgElement) {
+                        imgElement.src = highResImgUrl;
+                    }
+                }
+            } catch (error) {
+                // Silently fails and keeps the placeholder avatar
+            }
+        }
+
+        function showRegion(regionName) {
+            playlistSection.style.display = 'none';
+            singerContainer.style.display = 'grid';
+            regionTabs.style.display = 'flex';
+            
+            sectionTitle.textContent = `${regionName} Singers`;
+            renderSingers(masterList[regionName]);
+
+            document.querySelectorAll('.region-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.innerText.includes(regionName.split(' ')[0])) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        searchBar.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            if (query === '') {
+                sectionTitle.textContent = "Select a Region";
+                singerContainer.innerHTML = '';
+                document.querySelectorAll('.region-btn').forEach(btn => btn.classList.remove('active'));
+                return;
+            }
+
+            const filtered = allArtists.filter(artist => 
+                artist.name.toLowerCase().includes(query)
+            );
+            
+            playlistSection.style.display = 'none';
+            singerContainer.style.display = 'grid';
+            document.querySelectorAll('.region-btn').forEach(btn => btn.classList.remove('active'));
+            sectionTitle.textContent = `Search Results for "${query}"`;
+            renderSingers(filtered);
+        });
+
+        // --- 4. PLAYABLE AUDIO LOGIC ---
+        async function loadPlaylist(singerName) {
+            singerContainer.style.display = 'none';
+            regionTabs.style.display = 'none';
+            sectionTitle.style.display = 'none';
+            playlistSection.style.display = 'block';
+
+            document.getElementById('playlist-title').textContent = `Top Tracks by ${singerName}`;
+            
+            const songsContainer = document.getElementById('songs-container');
+            songsContainer.innerHTML = `<p style="text-align: center; color: var(--text-color);">Loading Tracks...</p>`;
+
+            try {
+                // Fetch top 5 tracks for the artist
+                const response = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(singerName)}&entity=musicTrack&limit=5`);
+                const data = await response.json();
+                
+                songsContainer.innerHTML = '';
+
+                // If real tracks are found and have previews
+                if(data.results && data.results.length > 0) {
+                    data.results.forEach(track => {
+                        const songItem = document.createElement('div');
+                        songItem.className = 'song-item';
+                        
+                        // Some tracks don't have preview audio, we check for it
+                        const audioHtml = track.previewUrl 
+                            ? `<audio controls src="${track.previewUrl}"></audio>` 
+                            : `<span style="font-size: 0.9em; color: #e74c3c;">Audio preview not available</span>`;
+
+                        // Add a YouTube search link fallback button next to the title
+                        const searchQuery = encodeURIComponent(`${singerName} ${track.trackName} official song`);
+                        
+                        songItem.innerHTML = `
+                            <div class="song-title">
+                                🎵 <strong>${track.trackName}</strong> 
+                                <a href="https://www.youtube.com/results?search_query=${searchQuery}" target="_blank" style="font-size: 0.8em; color: #3498db; text-decoration: none; margin-left: 10px;">Watch on YouTube ➔</a>
+                            </div>
+                            ${audioHtml}
+                        `;
+                        songsContainer.appendChild(songItem);
+                    });
+                } else {
+                    // Fallback to dummy list if the API fails to find the artist
+                    loadFallbackPlaylist(singerName, songsContainer);
+                }
+            } catch (error) {
+                // Fallback to dummy list if the network fails
+                songsContainer.innerHTML = '';
+                loadFallbackPlaylist(singerName, songsContainer);
+            }
+        }
+
+        // Helper function for the YouTube fallback list
+        function loadFallbackPlaylist(singerName, container) {
+            const trackNames = ["Greatest Hit", "Most Popular Song", "Trending Track", "Live Performance", "Acoustic Version"];
+            trackNames.forEach(track => {
+                const songItem = document.createElement('a');
+                songItem.className = 'song-item';
+                songItem.target = "_blank"; 
+                
+                const searchQuery = encodeURIComponent(`${singerName} ${track} official song`);
+                songItem.href = `https://www.youtube.com/results?search_query=${searchQuery}`;
+                songItem.innerHTML = `<div class="song-title">🎵 ${singerName} - ${track} <span style="font-size: 0.8em; color: #3498db; float: right;">Watch on YouTube ➔</span></div>`;
+                container.appendChild(songItem);
+            });
+        }
+
+        function closePlaylist() {
+            playlistSection.style.display = 'none';
+            singerContainer.style.display = 'grid';
+            regionTabs.style.display = 'flex';
+            sectionTitle.style.display = 'block';
+            
+            // Re-trigger search or active tab
+            if(searchBar.value !== '') {
+                searchBar.dispatchEvent(new Event('input'));
+            } else if (document.querySelectorAll('.region-btn')[5].classList.contains('active')) {
+                showFavorites(); // Go back to favorites if we were there
+            } else {
+                // Find which tab was active and refresh it
+                let activeTab = document.querySelector('.region-btn.active');
+                if(activeTab) {
+                    activeTab.click();
+                } else {
+                    showRegion('North Region');
+                }
+            }
+        }
+
+        // Initialize empty state
+        sectionTitle.textContent = "Please select a region above to browse artists.";
+    </script>
+</body>
+</html>

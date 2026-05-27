@@ -1,0 +1,28 @@
+/* Container for the biography */
+.bio-container {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-out;
+    margin-top: 10px;
+    font-size: 0.9em;
+    color: var(--text-color);
+    opacity: 0.8;
+}
+
+/* Class to show the container */
+.bio-container.expanded {
+    max-height: 200px; /* Adjust if your bio is longer */
+    margin-bottom: 10px;
+}
+
+/* Style for the button */
+.read-more-btn {
+    background: none;
+    border: 1px solid var(--text-color);
+    color: var(--text-color);
+    padding: 5px 10px;
+    border-radius: 15px;
+    cursor: pointer;
+    margin-top: 5px;
+    font-size: 0.8em;
+}
